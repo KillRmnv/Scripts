@@ -10,7 +10,7 @@ sudo rm -rf ~/.cursor/extensions
 sudo rm -rf ~/.vscode/extensions
 
 # Временные файлы
-sudo echo "🗑️ Временные файлы..."
+sudo echo " Временные файлы..."
 sudo rm -rf /tmp/*
 sudo rm -rf ~/.cache/*
 
