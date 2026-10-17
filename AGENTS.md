@@ -55,7 +55,7 @@ Legacy (untouched, still working):
 ## Shell / Fish
 - `Shell/fish/` has only `config.fish`, `fish_plugins`, `fish_variables` — there is **no** `functions/` or `completions/` dir in this repo (fisher installs those into `~/.config/fish`).
 - `fish_variables` is fisher-generated machine state with stale absolute paths (`/home/killrmnv/...`, old username). Don't hand-edit it; `fish_plugins` lists 2 plugins while `_fisher_plugins` there lists 10 — the file is a snapshot, not the source of truth.
-- `config.fish` hardcodes machine paths: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`, `MAVEN_HOME=~/apache-maven-3.9.9-bin/...`, `CARGO_HOME`, brew at `/home/linuxbrew/.linuxbrew`. Fish prompt comes from the `pure` fisher plugin; **starship is only initialized in `Shell/bashrc`**, not in fish.
+- `config.fish` hardcodes machine paths: `JAVA_HOME=/usr/lib/jvm/java-27-openjdk`, `MAVEN_HOME=~/apache-maven-3.9.9-bin/...`, `CARGO_HOME`, brew at `/home/linuxbrew/.linuxbrew`. Fish prompt comes from the `pure` fisher plugin; **starship is only initialized in `Shell/bashrc`**, not in fish. The old value was `/usr/lib/jvm/java-21-openjdk-amd64` — a nonexistent Ubuntu-multiarch leftover that broke Zed's jdtls; real JDKs here are `java-21-openjdk` and `java-27-openjdk`. Note `JAVA_HOME` in `Installation/manifest/debian.conf` is a *Debian* path and is correct there — don't "fix" it.
 - `alias zed='~/.local/bin/zed'` is broken (fish aliases don't expand `~`) — keep that in mind before "using" it.
 - Fish files are not bash: `set -gx`, `fish_add_path`, `test`, `and`/`or`.
 
@@ -65,6 +65,18 @@ Legacy (untouched, still working):
 - `config/copilot.lua` exists but its `require` is commented out in the init list — Copilot is intentionally disabled.
 - `lazy-lock.json` is listed in `IDE/nvim/.gitignore` yet is tracked in git; keep committing it unless the user says otherwise.
 - `IDE/nvim/README.md` documents keymaps/troubleshooting.
+
+## Zed (`IDE/zed/settings.json`)
+This is a **JSONC** file (comments + trailing commas) — plain `jq` and `python3 -m json.tool` both reject it. Validate with a strip-then-parse step, or just let Zed complain.
+- Three *different* JDK knobs, easy to confuse:
+  - `lsp.jdtls.settings.java_home` — JVM that **runs jdtls** (needs 21+). Without it the extension falls back to `$JAVA_HOME` from the environment and dies with `Failed to determine Java version: Failed to execute '$JAVA_HOME/bin/java -version'`. This exact error was caused by the stale `java-21-openjdk-amd64` path, not by a JDK version problem.
+  - `lsp.jdtls.initialization_options.settings.java.home` — JDK jdtls uses to compile/analyse the project.
+  - `...java.configuration.runtimes` — named JDKs for compliance (`JavaSE-21`, `JavaSE-27`); without them jdtls complains about unknown language level from `pom.xml`/`build.gradle`.
+- jdtls version in use is downloaded by the extension to `~/.local/share/zed/extensions/work/java/jdtls/` (1.60/1.61/1.62 cached as of 2026-10); 1.62.0 ships JDT core 3.48, which knows Java 27. Verified working: jdtls launches and serves LSP on `/usr/lib/jvm/java-27-openjdk`.
+- Java projects on this machine: `~/microservices-example-app` (Gradle, `javaVersion = 21` in `gradle/version.gradle`) and `~/SetPareser/SetParser` (Maven, source/target 26) — hence both 21 and 27 are listed in `runtimes`.
+- `format.settings.url` pointed at `~/.config/jdtls/palantir_java_jdtls.xml`, a file that does not exist; the reference was commented out and the Eclipse default formatter is used. Restore palantir only after creating that directory and file.
+- Zed logs live at `~/.local/share/zed/logs/Zed.log` (not `~/.local/state/zed/logs`) — grep it first when an LSP will not start.
+- The repo copy `IDE/zed/settings.json` is synced from `~/.config/zed/settings.json`; the live file additionally has machine-local `fish_add_path`/alias blocks that are intentionally *not* in the repo.
 
 ## Niri (`wm/niri/`)
 - `config.kdl` is the entrypoint; it `include optional=true`s four files from `dms/`: `colors.kdl`, `layout.kdl`, `alttab.kdl`, `binds.kdl`.

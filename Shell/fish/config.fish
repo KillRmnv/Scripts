@@ -51,7 +51,11 @@ end
 set -gx MAVEN_HOME ~/apache-maven-3.9.9-bin/apache-maven-3.9.9
 
 # 🔹 JAVA_HOME
-set -gx JAVA_HOME /usr/lib/jvm/java-21-openjdk-amd64
+# Раньше стоял несуществующий путь /usr/lib/jvm/java-21-openjdk-amd64 — остаток
+# от Ubuntu/Docker-образов. Из-за него jdtls в Zed не стартовал:
+# "Failed to determine Java version: Failed to execute .../bin/java -version".
+# Реальные JDK здесь: /usr/lib/jvm/java-21-openjdk и /usr/lib/jvm/java-27-openjdk.
+set -gx JAVA_HOME /usr/lib/jvm/java-27-openjdk
 
 
 # 🔹 Opencode / LM Studio
@@ -76,9 +80,7 @@ end
 fish_add_path -g $HOME/bin $HOME/.local/bin
 zoxide init fish | source
 
-# ───────────────────────────────────────────────────────────
-# 🎨 Цвета подсветки (Catppuccin Mocha)
-# ───────────────────────────────────────────────────────────
+
 set -g fish_color_autosuggestion '#6c7086'
 set -g fish_color_command '#89b4fa'
 set -g fish_color_param '#cba6f7'

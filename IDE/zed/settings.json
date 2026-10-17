@@ -36,19 +36,38 @@
     },
   },
   "agent_servers": {
+    "pi-acp": {
+      "default_config_options": {
+        "model": "openrouter/~deepseek/deepseek-v4-flash-latest"
+      },
+      "type": "registry"
+    },
     "qwen-code": {
       "type": "registry",
     },
     "opencode": {
+      "default_config_options": {
+        "effort": "high",
+        "mode": "build",
+        "model": "opencode/space-bunny-free"
+      },
       "type": "registry",
     },
     "mistral-vibe": {
       "type": "registry",
     },
     "kilo": {
+      "default_config_options": {
+        "model": "kilo/minimax/minimax-m2.7:free"
+      },
       "type": "registry",
     },
     "cline": {
+      "default_config_options": {
+        "mode": "plan",
+        "auto_approve": true,
+        "model": "google/gemma-4-31b-it:free"
+      },
       "type": "registry",
     },
   },
@@ -64,6 +83,13 @@
 
   "lsp": {
     "jdtls": {
+      // JDK, на котором запускается сам jdtls. Требуется 21+.
+      // Раньше этого параметра не было, и расширение брало $JAVA_HOME из
+      // окружения, а там стоял несуществующий путь
+      // /usr/lib/jvm/java-21-openjdk-amd64 — jdtls падал со старта.
+      "settings": {
+        "java_home": "/usr/lib/jvm/java-27-openjdk",
+      },
       "initialization_options": {
         "bundles": [],
         // The extension automatically sets this to the worktree root.
@@ -72,9 +98,25 @@
         "settings": {
           "lombok_support": true,
           "java": {
+            // JDK, которым jdtls анализирует и компилирует проект.
+            "home": "/usr/lib/jvm/java-27-openjdk",
             "configuration": {
               "updateBuildConfiguration": "automatic",
-              "runtimes": [],
+              // Список JDK для выбора compliance: без него jdtls не понимает
+              // уровень языка из pom.xml/build.gradle. Проекты на машине:
+              // microservices-example-app — Gradle, javaVersion = 21;
+              // SetPareser/SetParser — Maven, source/target = 26.
+              "runtimes": [
+                {
+                  "name": "JavaSE-21",
+                  "path": "/usr/lib/jvm/java-21-openjdk",
+                },
+                {
+                  "name": "JavaSE-27",
+                  "path": "/usr/lib/jvm/java-27-openjdk",
+                  "isDefault": true,
+                },
+              ],
             },
             "saveActions": {
               "organizeImports": true,
@@ -122,10 +164,12 @@
             },
             "format": {
               "enabled": true,
-              "settings": {
-                // The formatter config to use
-                "url": "~/.config/jdtls/palantir_java_jdtls.xml",
-              },
+              // Раньше здесь был "url": "~/.config/jdtls/palantir_java_jdtls.xml",
+              // но такого каталога нет — jdtls падал бы при форматировании.
+              // Пока работает форматтер Eclipse по умолчанию. Чтобы вернуть
+              // palantir: создай ~/.config/jdtls/, положи туда конфиг и
+              // раскомментируй строку ниже.
+              // "settings": { "url": "~/.config/jdtls/palantir_java_jdtls.xml" },
               "onType": {
                 "enabled": true,
               },
