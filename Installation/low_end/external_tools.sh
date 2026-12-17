@@ -21,6 +21,7 @@ uv tool install --python 3.13 posting || uv tool install posting
 
 echo "=== Pi (coding agent) ==="
 curl -fsSL https://pi.dev/install.sh | sh
+bash "$(dirname "$0")/../common/pi_extensions.sh" || echo "Предупреждение: установка расширений pi не удалась (нет сети?), продолжаем."
 
 echo "=== Fresh (текстовый редактор) ==="
 curl https://raw.githubusercontent.com/sinelaw/fresh/refs/heads/master/scripts/install.sh | sh

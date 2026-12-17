@@ -40,6 +40,12 @@
    ```
    *Сборка llama.cpp из исходников.*
 
+5. **Расширения pi:**
+   ```bash
+   ./common/pi_extensions.sh
+   ```
+   *Устанавливает расширения через `pi install`: billion-context, modern-web-guidance, pi-subagents, pi-web-access, vision, pi-plan-mode. Требует установленный pi.*
+
 ---
 
 ### Для Debian / Ubuntu
@@ -68,6 +74,12 @@
    ```bash
    ./common/language_packages.sh
    ```
+
+5. **Расширения pi:**
+   ```bash
+   ./common/pi_extensions.sh
+   ```
+   *Устанавливает расширения через `pi install`: billion-context, modern-web-guidance, pi-subagents, pi-web-access, vision, pi-plan-mode. Требует установленный pi.*
 
 ---
 

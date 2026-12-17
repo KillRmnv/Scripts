@@ -23,4 +23,8 @@ curl https://raw.githubusercontent.com/sinelaw/fresh/refs/heads/master/scripts/i
 
 curl -f https://zed.dev/install.sh | sh
 
+# Расширения pi: billion-context, modern-web-guidance, pi-subagents,
+# pi-web-access, vision, pi-plan-mode. При сбое сети legacy-скрипт не падает.
+bash "$(dirname "$0")/pi_extensions.sh" || echo "Предупреждение: установка расширений pi не удалась (нет сети?), продолжаем."
+
 echo "Готово!"

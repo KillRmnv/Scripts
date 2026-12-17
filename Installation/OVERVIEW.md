@@ -92,6 +92,7 @@
 | `llama.cpp` | Инференс LLM моделей локально (сборка из исходников) |
 | `mpvpaper` | Animated wallpapers через MPV (через AUR) |
 | `models` | Утилита управления моделями (cargo) |
+| `pi extensions` | Расширения pi: billion-context, modern-web-guidance, pi-subagents, pi-web-access, vision, pi-plan-mode |
 
 ### 8. NPM глобальные пакеты
 | Пакет | Назначение |

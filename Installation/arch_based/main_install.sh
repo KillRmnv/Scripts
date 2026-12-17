@@ -49,6 +49,25 @@ sudo pacman -S adw-gtk-theme
 echo "=== Screen recording packages ==z="
 sudo pacman -S gpu-screen-recorder xdg-desktop-portal xdg-desktop-portal-wlr
 
+echo "=== Настройка zram (своп) ==="
+sudo pacman -S --noconfirm zram-generator
+if [ -e /etc/systemd/zram-generator.conf ]; then
+  sudo cp -a /etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf.bak
+fi
+# zram-size = ram / 2. В CachyOS вендорский /usr/lib/systemd/zram-generator.conf
+# ставит zram-size = ram, а «4G» генератор 1.2.1 раздувает до 16 ТБ — своп
+# не поднимается вообще (vmalloc error, Cannot allocate memory).
+sudo tee /etc/systemd/zram-generator.conf >/dev/null <<'EOF'
+[zram0]
+compression-algorithm = zstd
+zram-size = ram / 2
+swap-priority = 100
+fs-type = swap
+EOF
+sudo systemctl daemon-reload
+sudo systemctl restart systemd-zram-setup@zram0.service
+sudo systemctl start dev-zram0.swap
+
 echo "=== Настройка Docker ==="
 sudo systemctl enable --now docker
 sudo usermod -aG docker $USER

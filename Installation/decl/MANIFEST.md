@@ -26,7 +26,7 @@
 | `media` | wireshark-qt, mpv, klavaro, mitmproxy |
 | `wm` | adw-gtk-theme, gpu-screen-recorder, xdg-desktop-portal, xdg-desktop-portal-wlr |
 | `fonts` | ttf-jetbrains-mono-nerd |
-| `misc` | waypaper |
+| `misc` | waypaper, zram-generator |
 
 ### Шаги до установки пакетов (PRE_STEPS)
 
@@ -45,6 +45,7 @@
 | `script` | `command -v starship >/dev/null 2>&1 \|\| curl -sS https://starship.rs/install.sh \| sh` | starship: пропускается, если уже есть в PATH |
 | `script` | `bash -c "$(curl -sLo- https://superfile.dev/install.sh)"` | superfile: файловый менеджер в терминале |
 | `script` | `curl -fsSL https://pi.dev/install.sh \| sh` | pi: coding agent |
+| `optional` | `sudo -u "kirillrmnv" env HOME="/home/kirillrmnv" bash "/home/kirillrmnv/Scripts/Installation/common/pi_extensions.sh"` | pi: расширения billion-context, modern-web-guidance, pi-subagents, pi-web-access, vision, pi-plan-mode |
 | `script` | `curl https://raw.githubusercontent.com/sinelaw/fresh/refs/heads/master/scripts/install.sh \| sh` | fresh: текстовый редактор |
 | `script` | `sudo -u "kirillrmnv" bash -c 'curl -f https://zed.dev/install.sh \| sh'` | zed: редактор (в ~/.local/bin реального пользователя) |
 | `cmd` | `sudo -u "kirillrmnv" fish -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish \| source && fisher install jorgebucaran/fisher'` | fisher: менеджер плагинов fish |
@@ -63,6 +64,9 @@
 | `aur` | `sudo -u "kirillrmnv" yay -S --noconfirm lazysql` | lazysql: TUI для MySQL |
 | `paru` | `sudo -u "kirillrmnv" paru -S --noconfirm toofan-bin` | toofan (в исходном скрипте вызывается через paru, не yay) |
 | `systemd` | `sudo systemctl enable --now postgresql` | PostgreSQL: включение сервиса |
+| `cmd` | `if [ -e /etc/systemd/zram-generator.conf ]; then sudo cp -a /etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf.bak; fi` | zram: бэкап существующего конфига, если он был |
+| `cmd` | `printf '%s\n' '[zram0]' 'compression-algorithm = zstd' 'zram-size = ram / 2' 'swap-priority = 100' 'fs-type = swap' \| sudo tee /etc/systemd/zram-generator.conf >/dev/null` | zram: конфиг zram-generator (размер = ram / 2) |
+| `systemd` | `sudo systemctl daemon-reload && sudo systemctl restart systemd-zram-setup@zram0.service && sudo systemctl start dev-zram0.swap` | zram: применить конфиг и включить своп сейчас |
 
 ## `debian`
 
@@ -105,6 +109,7 @@
 | `script` | `command -v starship >/dev/null 2>&1 \|\| curl -sS https://starship.rs/install.sh \| sh` | starship: пропускается, если уже есть в PATH |
 | `script` | `bash -c "$(curl -sLo- https://superfile.dev/install.sh)"` | superfile: файловый менеджер в терминале |
 | `script` | `curl -fsSL https://pi.dev/install.sh \| sh` | pi: coding agent |
+| `optional` | `sudo -u "kirillrmnv" env HOME="/home/kirillrmnv" bash "/home/kirillrmnv/Scripts/Installation/common/pi_extensions.sh"` | pi: расширения billion-context, modern-web-guidance, pi-subagents, pi-web-access, vision, pi-plan-mode |
 | `script` | `curl https://raw.githubusercontent.com/sinelaw/fresh/refs/heads/master/scripts/install.sh \| sh` | fresh: текстовый редактор |
 | `script` | `sudo -u "kirillrmnv" bash -c 'curl -f https://zed.dev/install.sh \| sh'` | zed: редактор (в ~/.local/bin реального пользователя) |
 | `cmd` | `sudo -u "kirillrmnv" fish -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish \| source && fisher install jorgebucaran/fisher'` | fisher: менеджер плагинов fish |

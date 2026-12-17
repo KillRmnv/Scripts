@@ -16,7 +16,7 @@
 
 | Группа | Пакеты |
 |---|---|
-| `core` | curl, wget, gnupg, net-tools, git, base-devel, pkgconf, openssl, tree, bat, ripgrep, fd, fzf, pass, jq, chafa, git-lfs, flatpak, mitmproxy, unzip |
+| `core` | curl, wget, gnupg, net-tools, git, base-devel, pkgconf, openssl, tree, bat, ripgrep, fd, fzf, pass, jq, chafa, git-lfs, flatpak, mitmproxy, unzip, zram-generator |
 | `langs` | python, python-pip, python-pipx, jdk-openjdk, uv |
 | `db` | sqlite, postgresql |
 | `editors` | neovim |
@@ -42,6 +42,9 @@
 | `systemd` | `sudo systemctl enable --now docker` | docker |
 | `cmd` | `sudo usermod -aG docker "kirillrmnv"` | группа docker: требуется logout/reboot |
 | `cmd` | `grep -q '^/usr/bin/fish$' /etc/shells \|\| echo '/usr/bin/fish' \| sudo tee -a /etc/shells >/dev/null; chsh -s /usr/bin/fish "kirillrmnv"` | fish как оболочка по умолчанию |
+| `cmd` | `if [ -e /etc/systemd/zram-generator.conf ]; then sudo cp -a /etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf.bak; fi` | zram: бэкап существующего конфига, если он был |
+| `cmd` | `printf '%s\n' '[zram0]' 'compression-algorithm = zstd' 'zram-size = ram / 2' 'swap-priority = 100' 'fs-type = swap' \| sudo tee /etc/systemd/zram-generator.conf >/dev/null` | zram: конфиг zram-generator (размер = ram / 2) |
+| `systemd` | `sudo systemctl daemon-reload && sudo systemctl restart systemd-zram-setup@zram0.service && sudo systemctl start dev-zram0.swap` | zram: применить конфиг и включить своп сейчас |
 | `cmd` | `if ! command -v yay >/dev/null 2>&1; then sudo pacman -S --needed --noconfirm git base-devel && rm -rf /tmp/yay && sudo -u "kirillrmnv" git clone https://aur.archlinux.org/yay.git /tmp/yay && sudo -u "kirillrmnv" bash -c 'cd /tmp/yay && makepkg -si --noconfirm'; fi` | bootstrap AUR-пакетов: установка yay (если ещё нет) |
 | `aur` | `sudo -u "kirillrmnv" yay -S --noconfirm ghgrab-bin` | загрузчик файлов с GitHub |
 | `optional` | `sudo -u "kirillrmnv" yay -S --noconfirm windscribe-cli-v2-bin` | Windscribe CLI (пропускается, если не соберётся) |

@@ -10,8 +10,12 @@ sudo pacman -S --noconfirm \
   vulkan-icd-loader lib32-vulkan-icd-loader \
   vulkan-mesa-layers lib32-vulkan-mesa-layers \
   xf86-video-amdgpu \
-  libva-mesa-driver lib32-libva-mesa-driver \
-  mesa-vdpau lib32-mesa-vdpau
+  libva-mesa-driver lib32-libva-mesa-driver
+
+# mesa-vdpau/lib32-mesa-vdpau здесь больше не ставим: VDPAU убран из Mesa,
+# pacman отвечал «не найдена цель», а set -e обрывал установку GPU-стека.
+# libva-mesa-driver/lib32-libva-mesa-driver остаются — теперь их предоставляет
+# сам пакет mesa, отдельной цели в репозитории нет.
 
 echo "=== Wine и совместимость ==="
 sudo pacman -S --noconfirm \
